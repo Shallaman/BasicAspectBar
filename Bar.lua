@@ -137,12 +137,42 @@ local function refreshSpells()
     addon.RefreshActive()
 end
 
+local function restoreOrder()
+    local saved = HunterAspectBarDB.order
+    if type(saved) ~= "table" then return end
+
+    local remaining, ordered = {}, {}
+    for _, aspect in ipairs(addon.aspects) do remaining[aspect.key] = aspect end
+    for _, key in ipairs(saved) do
+        if remaining[key] then
+            ordered[#ordered + 1] = remaining[key]
+            remaining[key] = nil
+        end
+    end
+    for _, aspect in ipairs(addon.aspects) do
+        if remaining[aspect.key] then ordered[#ordered + 1] = aspect end
+    end
+    addon.aspects = ordered
+end
+
+function addon.MoveAspect(index, offset)
+    if InCombatLockdown() then return end
+    local aspects, target = addon.aspects, index + offset
+    if not aspects[index] or not aspects[target] then return end
+    aspects[index], aspects[target] = aspects[target], aspects[index]
+    local order = {}
+    for i, aspect in ipairs(aspects) do order[i] = aspect.key end
+    HunterAspectBarDB.order = order
+    refreshSpells()
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("PLAYER_LOGIN")
 events:RegisterEvent("PLAYER_REGEN_ENABLED")
 local function initialize()
     if InCombatLockdown() then return end
     HunterAspectBarDB = type(HunterAspectBarDB) == "table" and HunterAspectBarDB or {}
+    restoreOrder()
     applyPosition()
     for _, aspect in ipairs(addon.aspects) do createButton(aspect) end
     EventRegistry:RegisterCallback("EditMode.Enter", function() editing = true; updateHandle() end, bar)

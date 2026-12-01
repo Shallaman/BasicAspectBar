@@ -24,10 +24,42 @@ function addon.CreateSettings()
     reset:SetText("Reset position")
     reset:SetScript("OnClick", addon.ResetPosition)
 
+    local heading = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    heading:SetPoint("TOPLEFT", reset, "BOTTOMLEFT", 0, -20)
+    heading:SetText("Aspect order (left to right)")
+
+    local rows = {}
     local function refresh()
         local enabled = not InCombatLockdown()
         reset:SetEnabled(enabled)
         unlock:SetEnabled(enabled)
+        for i, row in ipairs(rows) do
+            local aspect = addon.aspects[i]
+            row.name:SetText(C_Spell.GetSpellName(aspect.ranks[1]) or aspect.key)
+            row.up:SetEnabled(enabled and i > 1)
+            row.down:SetEnabled(enabled and i < #rows)
+        end
+    end
+
+    local function orderButton(index, offset, text)
+        local button = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
+        button:SetSize(55, 22)
+        button:SetText(text)
+        button:SetScript("OnClick", function()
+            addon.MoveAspect(index, offset)
+            refresh()
+        end)
+        return button
+    end
+
+    for i = 1, #addon.aspects do
+        local name = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+        name:SetPoint("TOPLEFT", heading, "BOTTOMLEFT", 0, -14 - (i - 1) * 26)
+        local up = orderButton(i, -1, "Up")
+        up:SetPoint("LEFT", name, "LEFT", 210, 0)
+        local down = orderButton(i, 1, "Down")
+        down:SetPoint("LEFT", up, "RIGHT", 4, 0)
+        rows[i] = { name = name, up = up, down = down }
     end
     panel:SetScript("OnShow", refresh)
     panel:RegisterEvent("PLAYER_REGEN_DISABLED")

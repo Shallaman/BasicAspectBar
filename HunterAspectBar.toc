@@ -1,7 +1,7 @@
 ## Interface: 16001
 ## Title: Hunter Aspect Bar
 ## Notes: A movable stance-style bar for learned hunter Aspects.
-## Version: 0.1.0
+## Version: 0.2.0
 ## SavedVariablesPerCharacter: HunterAspectBarDB
 
 Aspects.lua
