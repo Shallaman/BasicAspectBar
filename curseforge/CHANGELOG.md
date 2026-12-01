@@ -1,3 +1,7 @@
+## 0.4.1
+
+- Renamed the addon to Basic Aspect Bar in the addon list, Settings, Key Bindings, and Edit Mode. Existing character settings and keybindings carry over.
+
 ## 0.4.0
 
 - Switch between learned hunter Aspects using a movable stance-style bar.

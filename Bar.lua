@@ -11,7 +11,7 @@ bar:SetDontSavePosition(true)
 local handle = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
 handle:SetSize(150, 22)
 handle:SetPoint("BOTTOM", bar, "TOP", 0, 3)
-handle:SetText("Drag Hunter Aspect Bar")
+handle:SetText("Drag Basic Aspect Bar")
 handle:RegisterForDrag("LeftButton")
 handle:Hide()
 
