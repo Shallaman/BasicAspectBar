@@ -1,0 +1,8 @@
+<Bindings>
+    <Binding name="CLICK HunterAspectBarMonkey:LeftButton" category="Hunter Aspect Bar"/>
+    <Binding name="CLICK HunterAspectBarHawk:LeftButton" category="Hunter Aspect Bar"/>
+    <Binding name="CLICK HunterAspectBarCheetah:LeftButton" category="Hunter Aspect Bar"/>
+    <Binding name="CLICK HunterAspectBarBeast:LeftButton" category="Hunter Aspect Bar"/>
+    <Binding name="CLICK HunterAspectBarPack:LeftButton" category="Hunter Aspect Bar"/>
+    <Binding name="CLICK HunterAspectBarWild:LeftButton" category="Hunter Aspect Bar"/>
+</Bindings>
