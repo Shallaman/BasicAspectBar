@@ -1,0 +1,9 @@
+package-as: HunterAspectBar
+
+ignore:
+  - README.md
+  - curseforge
+
+manual-changelog:
+  filename: curseforge/CHANGELOG.md
+  markup-type: markdown
