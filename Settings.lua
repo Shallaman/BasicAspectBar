@@ -24,8 +24,26 @@ function addon.CreateSettings()
     reset:SetText("Reset position")
     reset:SetScript("OnClick", addon.ResetPosition)
 
+    local indicatorLabel = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+    indicatorLabel:SetPoint("TOPLEFT", reset, "BOTTOMLEFT", 0, -20)
+    indicatorLabel:SetText("Active Aspect indicator")
+    local indicator = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
+    indicator:SetPoint("LEFT", indicatorLabel, "RIGHT", 12, 0)
+    indicator:SetWidth(200)
+    indicator:SetupMenu(function(_, menu)
+        local function addStyle(key, text)
+            menu:CreateRadio(text, function() return HunterAspectBarDB.indicator == key end, function()
+                HunterAspectBarDB.indicator = key
+                addon.RefreshActive()
+            end)
+        end
+        addStyle("icon", "Active aura icon")
+        addStyle("border", "Gold border")
+        addStyle("gray", "Gray out inactive Aspects")
+    end)
+
     local heading = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    heading:SetPoint("TOPLEFT", reset, "BOTTOMLEFT", 0, -20)
+    heading:SetPoint("TOPLEFT", indicatorLabel, "BOTTOMLEFT", 0, -20)
     heading:SetText("Aspect order (left to right)")
     local hint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     hint:SetPoint("TOPLEFT", heading, "BOTTOMLEFT", 0, -6)
@@ -57,7 +75,7 @@ function addon.CreateSettings()
     end
 
     local function cancelDrag()
-        if draggedIndex then rows[draggedIndex].name:SetAlpha(1) end
+        if draggedIndex then rows[draggedIndex].frame:SetAlpha(1) end
         draggedIndex = nil
         panel:SetScript("OnUpdate", nil)
         marker:Hide()
@@ -70,6 +88,7 @@ function addon.CreateSettings()
         unlock:SetEnabled(enabled)
         for i, row in ipairs(rows) do
             local aspect = addon.aspects[i]
+            row.icon:SetTexture(C_Spell.GetSpellTexture(aspect.ranks[1]))
             row.name:SetText(C_Spell.GetSpellName(aspect.ranks[1]) or aspect.key)
             row.up:SetEnabled(enabled and i > 1)
             row.down:SetEnabled(enabled and i < #rows)
@@ -93,12 +112,16 @@ function addon.CreateSettings()
         frame:SetPoint("TOPLEFT", hint, "BOTTOMLEFT", 0, -6 - (i - 1) * 26)
         frame:EnableMouse(true)
         frame:RegisterForDrag("LeftButton")
+        local icon = frame:CreateTexture(nil, "ARTWORK")
+        icon:SetSize(20, 20)
+        icon:SetPoint("LEFT", 2, 0)
+        icon:SetTexCoord(.07, .93, .07, .93)
         local name = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-        name:SetPoint("LEFT", 2, 0)
+        name:SetPoint("LEFT", icon, "RIGHT", 6, 0)
         frame:SetScript("OnDragStart", function()
             if InCombatLockdown() then return end
             draggedIndex = i
-            name:SetAlpha(.5)
+            frame:SetAlpha(.5)
             panel:SetScript("OnUpdate", updateMarker)
         end)
         frame:SetScript("OnDragStop", function()
@@ -111,10 +134,10 @@ function addon.CreateSettings()
             end
         end)
         local up = orderButton(i, -1, "Up")
-        up:SetPoint("LEFT", name, "LEFT", 210, 0)
+        up:SetPoint("LEFT", frame, "RIGHT", 8, 0)
         local down = orderButton(i, 1, "Down")
         down:SetPoint("LEFT", up, "RIGHT", 4, 0)
-        rows[i] = { frame = frame, name = name, up = up, down = down }
+        rows[i] = { frame = frame, icon = icon, name = name, up = up, down = down }
     end
     panel:SetScript("OnShow", refresh)
     panel:SetScript("OnHide", cancelDrag)

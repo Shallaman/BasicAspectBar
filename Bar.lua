@@ -94,6 +94,11 @@ local function createButton(aspect)
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetAllPoints()
     button.icon:SetTexCoord(.07, .93, .07, .93)
+    button.auraIcon = button:CreateTexture(nil, "ARTWORK", nil, 1)
+    button.auraIcon:SetAllPoints()
+    button.auraIcon:SetTexture("Interface\\Icons\\Spell_Nature_WispSplode")
+    button.auraIcon:SetTexCoord(.07, .93, .07, .93)
+    button.auraIcon:Hide()
     button.active = button:CreateTexture(nil, "OVERLAY")
     button.active:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
     button.active:SetBlendMode("ADD")
@@ -172,6 +177,9 @@ events:RegisterEvent("PLAYER_REGEN_ENABLED")
 local function initialize()
     if InCombatLockdown() then return end
     HunterAspectBarDB = type(HunterAspectBarDB) == "table" and HunterAspectBarDB or {}
+    if HunterAspectBarDB.indicator ~= "border" and HunterAspectBarDB.indicator ~= "gray" then
+        HunterAspectBarDB.indicator = "icon"
+    end
     restoreOrder()
     applyPosition()
     for _, aspect in ipairs(addon.aspects) do createButton(aspect) end
