@@ -158,8 +158,8 @@ end
 function addon.MoveAspect(index, offset)
     if InCombatLockdown() then return end
     local aspects, target = addon.aspects, index + offset
-    if not aspects[index] or not aspects[target] then return end
-    aspects[index], aspects[target] = aspects[target], aspects[index]
+    if index == target or not aspects[index] or not aspects[target] then return end
+    table.insert(aspects, target, table.remove(aspects, index))
     local order = {}
     for i, aspect in ipairs(aspects) do order[i] = aspect.key end
     HunterAspectBarDB.order = order
