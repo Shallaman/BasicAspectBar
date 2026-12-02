@@ -6,7 +6,7 @@ Click an Aspect to cast it, or assign a key in **Key Bindings → Basic Aspect B
 
 ## Customize the bar
 
-- Open **Edit Mode** and drag the bar by its handle. You can also use **Settings → AddOns → Basic Aspect Bar → Unlock bar**.
+- Hold **Alt** and left-drag an Aspect to move the bar outside combat. Alternatively, drag its handle in **Edit Mode** or use **Settings → AddOns → Basic Aspect Bar → Unlock bar**.
 - In the addon settings, drag Aspect names up or down to set their left-to-right order. You can place an Aspect before you learn it.
 - Choose how the active Aspect appears. Use the blue aura icon, highlight the active button with a gold border, or gray out inactive Aspects.
 

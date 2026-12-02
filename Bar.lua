@@ -15,28 +15,35 @@ handle:SetText("Drag Basic Aspect Bar")
 handle:RegisterForDrag("LeftButton")
 handle:Hide()
 
-local editing, unlocked, dragging, quickBinding = false, false, false, false
+local editing, unlocked, dragging, altDragging, quickBinding = false, false, false, false, false
 local initialized, pending = false, false
 
 local function stopDrag()
     if not dragging then return end
     dragging = false
+    altDragging = false
     bar:StopMovingOrSizing()
     local x, y = bar:GetCenter()
     local cx, cy = UIParent:GetCenter()
     HunterAspectBarDB.x, HunterAspectBarDB.y = x - cx, y - cy
 end
 
+local function beginAltDrag()
+    if IsAltKeyDown() and not IsShiftKeyDown() and not IsControlKeyDown() and not InCombatLockdown() and not quickBinding then
+        bar:StartMoving()
+        dragging, altDragging = true, true
+    end
+end
 local function updateHandle()
     local movable = (editing or unlocked) and not InCombatLockdown() and not quickBinding
-    if not movable then stopDrag() end
+    if not movable and (not altDragging or InCombatLockdown() or quickBinding) then stopDrag() end
     handle:SetShown(movable)
 end
 
 handle:SetScript("OnDragStart", function()
     if not InCombatLockdown() then
         bar:StartMoving()
-        dragging = true
+        dragging, altDragging = true, false
     end
 end)
 handle:SetScript("OnDragStop", stopDrag)
@@ -115,7 +122,11 @@ local function createButton(aspect)
     aspect.button = button
     button:SetSize(size, size)
     button:RegisterForClicks("AnyUp", "AnyDown")
+    button:RegisterForDrag("LeftButton")
+    button:SetScript("OnDragStart", beginAltDrag)
+    button:SetScript("OnDragStop", stopDrag)
     button:SetAttribute("type1", "spell")
+    button:SetAttribute("alt-type1", "")
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetAllPoints()
     button.icon:SetTexCoord(.07, .93, .07, .93)
