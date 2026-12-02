@@ -53,6 +53,7 @@ local function hasOwnAura(id)
 end
 
 function addon.RefreshActive()
+    if HunterAspectBarDB.indicator == "icon" then return end -- Blizzard drives the marker's aura slot.
     local form = GetShapeshiftForm()
     local formName
     if form and form > 0 then
@@ -73,9 +74,19 @@ function addon.RefreshActive()
                 end
             end
             local style = HunterAspectBarDB.indicator
-            button.auraIcon:SetShown(style == "icon" and not not active)
             button.active:SetShown(style == "border" and not not active)
             button.icon:SetDesaturated(style == "gray" and not active)
         end
     end
+end
+
+function addon.SetIndicator(style)
+    HunterAspectBarDB.indicator = style
+    for _, aspect in ipairs(addon.aspects) do
+        local button = aspect.button
+        button.marker:SetShown(style == "icon")
+        button.active:Hide()
+        button.icon:SetDesaturated(false)
+    end
+    addon.RefreshActive()
 end

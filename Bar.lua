@@ -85,6 +85,31 @@ local function setQuickBinding(enabled)
     updateHandle()
 end
 
+local function createAuraMarker(button, aspect)
+    local marker = CreateFrame("AuraContainer", nil, button, "CustomAuraContainerTemplate")
+    marker:SetAllPoints()
+    marker:EnableMouse(false)
+    marker:SetEditModePreviewEnabled(false)
+    local ids = {}
+    for _, id in ipairs(aspect.ranks) do ids[id] = true end
+    button.markerSpellIDs = ids
+    marker:AddAuraSlot("aspect", "HELPFUL|PLAYER", {
+        candidateFilters = { includeSpellIDs = ids },
+        initializeFrame = function(slot)
+            slot:SetAllPoints(marker)
+            slot:EnableMouse(false)
+            local icon = slot:CreateTexture(nil, "ARTWORK")
+            icon:SetAllPoints()
+            icon:SetTexture("Interface\\Icons\\Spell_Nature_WispSplode")
+            icon:SetTexCoord(.07, .93, .07, .93)
+        end,
+    })
+    marker:SetUnit("player")
+    marker:SetEnabled(true)
+    marker:SetShown(HunterAspectBarDB.indicator == "icon")
+    return marker
+end
+
 local function createButton(aspect)
     local button = CreateFrame("Button", aspect.buttonName, bar, "SecureActionButtonTemplate")
     aspect.button = button
@@ -94,11 +119,7 @@ local function createButton(aspect)
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetAllPoints()
     button.icon:SetTexCoord(.07, .93, .07, .93)
-    button.auraIcon = button:CreateTexture(nil, "ARTWORK", nil, 1)
-    button.auraIcon:SetAllPoints()
-    button.auraIcon:SetTexture("Interface\\Icons\\Spell_Nature_WispSplode")
-    button.auraIcon:SetTexCoord(.07, .93, .07, .93)
-    button.auraIcon:Hide()
+    button.marker = createAuraMarker(button, aspect)
     button.active = button:CreateTexture(nil, "OVERLAY")
     button.active:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
     button.active:SetBlendMode("ADD")
@@ -107,7 +128,10 @@ local function createButton(aspect)
     button.active:SetSize(size * 1.65, size * 1.65)
     button.active:Hide()
     button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-    button.keyText = button:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
+    local keyLayer = CreateFrame("Frame", nil, button)
+    keyLayer:SetAllPoints()
+    keyLayer:SetFrameLevel(button.marker:GetFrameLevel() + 5)
+    button.keyText = keyLayer:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     button.keyText:SetPoint("TOPRIGHT", -1, -1)
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -131,12 +155,17 @@ local function refreshSpells()
         button.spellID = id
         button:SetAttribute("spell", id)
         if id then
+            if not button.markerSpellIDs[id] then
+                button.markerSpellIDs[id] = true
+                button.marker:SetAuraSlotCandidateFilters("aspect", { includeSpellIDs = button.markerSpellIDs })
+            end
             button.icon:SetTexture(C_Spell.GetSpellTexture(id))
             button:ClearAllPoints()
             button:SetPoint("LEFT", bar, "LEFT", count * (size + gap), 0)
             count = count + 1
         end
         button:SetShown(id ~= nil)
+        if id and HunterAspectBarDB.indicator == "icon" then button.marker:UpdateAllAuras() end
     end
     bar:SetWidth(math.max(size, count * (size + gap) - gap))
     addon.RefreshActive()

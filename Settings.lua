@@ -33,8 +33,7 @@ function addon.CreateSettings()
     indicator:SetupMenu(function(_, menu)
         local function addStyle(key, text)
             menu:CreateRadio(text, function() return HunterAspectBarDB.indicator == key end, function()
-                HunterAspectBarDB.indicator = key
-                addon.RefreshActive()
+                addon.SetIndicator(key)
             end)
         end
         addStyle("icon", "Active aura icon")

@@ -1,7 +1,8 @@
 ## Interface: 16001
 ## Title: Basic Aspect Bar
 ## Notes: A movable stance-style bar for learned hunter Aspects.
-## Version: 0.4.1
+## Version: 0.4.2
+## Dependencies: Blizzard_AuraContainer
 ## SavedVariablesPerCharacter: HunterAspectBarDB
 
 Aspects.lua

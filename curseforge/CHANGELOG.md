@@ -1,3 +1,7 @@
+## 0.4.2
+
+- Active aura icon mode now uses Blizzard's aura display to track an Aspect already active at login and keep its marker current as other buffs change.
+
 ## 0.4.1
 
 - Renamed the addon to Basic Aspect Bar in the addon list, Settings, Key Bindings, and Edit Mode. Existing character settings and keybindings carry over.
