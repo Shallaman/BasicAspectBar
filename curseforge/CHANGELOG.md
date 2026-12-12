@@ -1,3 +1,7 @@
+# Basic Aspect Bar 0.4.5
+
+Added Alt-drag, Basic Series Settings integration, and optional Basicly styling. Readable keybind labels use a dark backing with Basicly.
+
 ## 0.4.2
 
 - Active aura icon mode now uses Blizzard's aura display to track an Aspect already active at login and keep its marker current as other buffs change.

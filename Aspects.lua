@@ -74,8 +74,13 @@ function addon.RefreshActive()
                 end
             end
             local style = HunterAspectBarDB.indicator
-            button.active:SetShown(style == "border" and not not active)
-            button.icon:SetDesaturated(style == "gray" and not active)
+            if addon.visuals then
+                button.active:Hide()
+                addon.visuals.IconTileState(button.tile, active and "active" or "inactive", style == "gray" and not active)
+            else
+                button.active:SetShown(style == "border" and not not active)
+                button.icon:SetDesaturated(style == "gray" and not active)
+            end
         end
     end
 end
@@ -87,6 +92,9 @@ function addon.SetIndicator(style)
         button.marker:SetShown(style == "icon")
         button.active:Hide()
         button.icon:SetDesaturated(false)
+        if addon.visuals and style == "icon" then
+            addon.visuals.IconTileState(button.tile, "inactive", false)
+        end
     end
     addon.RefreshActive()
 end

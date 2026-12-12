@@ -72,7 +72,7 @@ function addon.CreateSettings()
     local heading = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     heading:SetPoint("TOPLEFT", 16, -270)
     heading:SetText("Aspect order")
-    local hint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    local hint = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     hint:SetPoint("TOPLEFT", heading, "BOTTOMLEFT", 0, -6)
     hint:SetText("Drag an Aspect to change its left-to-right order.")
 
@@ -172,5 +172,9 @@ function addon.CreateSettings()
     panel:RegisterEvent("PLAYER_REGEN_DISABLED")
     panel:RegisterEvent("PLAYER_REGEN_ENABLED")
     panel:SetScript("OnEvent", refresh)
-    Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(panel, "Basic Aspect Bar"))
+    local hub = BasicSeriesSettings
+    if not (type(hub) == "table" and hub.version == 1 and type(hub.RegisterPanel) == "function"
+        and hub.RegisterPanel("HunterAspectBar", panel, "Basic Aspect Bar")) then
+        Settings.RegisterAddOnCategory(Settings.RegisterCanvasLayoutCategory(panel, "Basic Aspect Bar"))
+    end
 end

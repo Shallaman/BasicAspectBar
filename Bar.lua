@@ -18,6 +18,14 @@ handle:Hide()
 local editing, unlocked, dragging, altDragging, quickBinding = false, false, false, false, false
 local initialized, pending = false, false
 
+local function resolveVisuals()
+    local v, hub = BasicSeriesVisuals, BasicSeriesSettings
+    if type(v) == "table" and v.version == 1 and type(v.IconTile) == "function" and type(v.IconTileState) == "function"
+        and not (type(hub) == "table" and hub.version == 1 and type(hub.IsBasiclyEnabled) == "function" and hub.IsBasiclyEnabled() == false) then
+        addon.visuals = v
+    end
+end
+
 local function stopDrag()
     if not dragging then return end
     dragging = false
@@ -68,7 +76,9 @@ end
 local function refreshKeys()
     for _, aspect in ipairs(addon.aspects) do
         local key = GetBindingKey(aspect.command)
-        aspect.button.keyText:SetText(key and GetBindingText(key, "KEY_", 1) or "")
+        local text = key and GetBindingText(key, "KEY_", 1) or ""
+        aspect.button.keyText:SetText(text)
+        if aspect.button.keyBacking then aspect.button.keyBacking:SetShown(text ~= "") end
     end
 end
 
@@ -130,6 +140,10 @@ local function createButton(aspect)
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetAllPoints()
     button.icon:SetTexCoord(.07, .93, .07, .93)
+    if addon.visuals then
+        button.tile = addon.visuals.IconTile(button, button.icon)
+        addon.visuals.IconTileState(button.tile, "inactive", false)
+    end
     button.marker = createAuraMarker(button, aspect)
     button.active = button:CreateTexture(nil, "OVERLAY")
     button.active:SetTexture("Interface\\Buttons\\UI-ActionButton-Border")
@@ -144,6 +158,11 @@ local function createButton(aspect)
     keyLayer:SetFrameLevel(button.marker:GetFrameLevel() + 5)
     button.keyText = keyLayer:CreateFontString(nil, "OVERLAY", "NumberFontNormalSmall")
     button.keyText:SetPoint("TOPRIGHT", -1, -1)
+    local font, fontSize = button.keyText:GetFont()
+    if font and fontSize then button.keyText:SetFont(font, fontSize, "OUTLINE") end
+    if addon.visuals and type(addon.visuals.AddTextBacking) == "function" then
+        button.keyBacking = addon.visuals.AddTextBacking(button.keyText)
+    end
     button:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetSpellByID(self.spellID)
@@ -222,6 +241,7 @@ local function initialize()
     end
     restoreOrder()
     applyPosition()
+    resolveVisuals()
     for _, aspect in ipairs(addon.aspects) do createButton(aspect) end
     EventRegistry:RegisterCallback("EditMode.Enter", function() editing = true; updateHandle() end, bar)
     EventRegistry:RegisterCallback("EditMode.Exit", function() editing = false; updateHandle() end, bar)
